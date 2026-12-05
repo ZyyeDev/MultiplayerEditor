@@ -87,7 +87,7 @@ class $modify(MyLevelEditorLayer, LevelEditorLayer){
     void levelSettingsUpdated() {
         LevelEditorLayer::levelSettingsUpdated();
 
-        if (g_isInSession && g_isHost && g_network && !g_sync->isApplyingRemoteChanges()) {
+        if (g_isInSession && g_isHost && g_network && g_sync && !g_sync->isApplyingRemoteChanges()) {
             // Dont send if any popup is still open (issue #7)
             auto scene = CCDirector::sharedDirector()->getRunningScene();
             if (scene) {
@@ -96,28 +96,7 @@ class $modify(MyLevelEditorLayer, LevelEditorLayer){
                 }
             }
 
-            LevelSettingsPacket settings;
-            settings.header.type = PacketType::LEVEL_SETTINGS;
-            settings.header.timestamp = getCurrentTimestamp();
-            settings.header.senderID = g_network->getPeerID();
-
-            settings.settingsLength = 0;
-            if (this->m_levelSettings) {
-                std::string saveStr = this->m_levelSettings->getSaveString();
-                settings.settingsLength = (uint32_t)std::min(saveStr.size(), sizeof(settings.settingsString) - 1);
-                strncpy(settings.settingsString, saveStr.c_str(), settings.settingsLength);
-                settings.settingsString[settings.settingsLength] = '\0';
-            }
-
-            settings.audioTrack = 0;
-            settings.songID = 0;
-            settings.levelLength = 0;
-            if (this->m_level) {
-                settings.audioTrack = this->m_level->m_audioTrack;
-                settings.songID = this->m_level->m_songID;
-                settings.levelLength = this->m_level->m_levelLength;
-            }
-            g_network->sendPacket(&settings, sizeof(settings));
+            g_sync->onLocalLevelSettingsChanged();
         }
     }
 

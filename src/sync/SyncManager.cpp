@@ -919,7 +919,17 @@ void SyncManager::onRemoteSelectionChanged(const uint32_t& userID){
 std::string SyncManager::extractSettingsString() {
     auto editor = getEditorLayer();
     if (!editor || !editor->m_levelSettings) return "";
-    return editor->m_levelSettings->getSaveString();
+
+    auto settings = editor->m_levelSettings;
+    std::ostringstream saveString;
+    saveString << "kA2," << settings->m_startMode
+        << ",kA4," << static_cast<int>(settings->m_startSpeed)
+        << ",kA3," << settings->m_startMini
+        << ",kA8," << settings->m_startDual
+        << ",kA10," << settings->m_twoPlayerMode
+        << ",kA11," << settings->m_isFlipped
+        << ",kA13," << std::to_string(settings->m_songOffset);
+    return saveString.str();
 }
 
 bool SyncManager::isPopupBlockingLevelSettings() {
