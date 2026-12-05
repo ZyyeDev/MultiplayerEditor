@@ -30,7 +30,7 @@ bool SyncManager::isSyncableColorChannel(int id) {
 }
 
 bool SyncManager::readColor(GJEffectManager* manager, int id, SavedColorData& out) {
-    if (!manager || !manager->colorExists(id)) return false;
+    if (!manager) return false;
 
     auto action = manager->getColorAction(id);
     if (!action) return false;
@@ -144,7 +144,9 @@ void SyncManager::applyColors(const std::vector<SavedColorData>& colors) {
             action->m_copyHSV.v = data.value;
 
             manager->colorActionChanged(action);
+#if !defined(GEODE_IS_IOS)
             manager->updateColorAction(action);
+#endif
         }
 
         SavedColorData applied;
