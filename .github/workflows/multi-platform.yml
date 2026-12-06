@@ -41,6 +41,7 @@ jobs:
         with:
           combine: true
           target: ${{ matrix.config.target }}
+          bindings-ref: main
 
   package:
     name: Package builds
